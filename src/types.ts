@@ -1,83 +1,47 @@
-export type SelectorKey =
-  | 'speciesGroup'
-  | 'ageStage'
-  | 'taskVariant'
-  | 'specialTrainingRequired';
-
-export type SelectorOption = {
-  value: string;
-  label: string;
-  description?: string;
+export type StopState = {
+  type: 'stop';
+  title: string;
+  body: string;
+  actions: string[];
 };
 
-export type SelectorDefinition = {
-  key: SelectorKey;
+export type DecisionOption = {
+  id: string;
   label: string;
-  helper: string;
-  options: SelectorOption[];
-};
+  description: string;
+} & (
+  | { workflowId: string }
+  | { stop: StopState }
+  | { nextStepIndex: number }
+);
 
-export type AppliesWhen = Partial<Record<SelectorKey, string>>;
+export type DecisionStep = {
+  key: string;
+  question: string;
+  options: DecisionOption[];
+};
 
 export type GuideStep = {
   id: string;
   title: string;
   body: string;
   checklist?: string[];
-  cautions: string[];
-  alerts: string[];
+  caution?: string;
+  alert?: string;
   image?: string;
-  sourceDoc: string;
-  sourceSection: string;
-  appliesWhen?: AppliesWhen;
 };
 
 export type GuideWorkflow = {
   id: string;
   title: string;
-  summary: string;
-  appliesWhen: AppliesWhen;
   steps: GuideStep[];
 };
 
 export type GuideEntry = {
   id: string;
-  type: 'workflow';
   title: string;
-  shortTitle: string;
   description: string;
   accent: string;
-  icon: string;
-  sourceDocs: string[];
-  selectors: SelectorDefinition[];
-  quickNotes: string[];
-  trainingNote?: string;
-  relatedReferenceIds: string[];
+  decisionSteps?: DecisionStep[];
   workflows: GuideWorkflow[];
-};
-
-export type GuideQuickPath = {
-  id: string;
-  label: string;
-  description: string;
-  selection: Partial<Record<SelectorKey, string>>;
-};
-
-export type ReferenceSection = {
-  id: string;
-  title: string;
-  summary: string;
-  bullets: string[];
-};
-
-export type ReferenceDoc = {
-  id: string;
-  type: 'reference';
-  title: string;
-  shortTitle: string;
-  description: string;
-  accent: string;
-  icon: string;
-  sourceDoc: string;
-  sections: ReferenceSection[];
 };
