@@ -99,23 +99,31 @@ export function StepPage() {
 
   return (
     <main className="page">
-      <section className={`step-hero accent-border-${entry.accent}`}>
+      <section className="plain-card compact-header">
         <Link className="back-link" to={`/guide/${entry.id}?${baseParams.toString()}`}>
-          ← Back to filters
+          ← Back to choices
         </Link>
         <p className="eyebrow">{entry.title}</p>
         <h1>{workflow.title}</h1>
-        <p className="lead-copy">{workflow.summary}</p>
       </section>
 
       <section className="step-card">
         <div className="step-meta">
           <span className="step-progress">Step {clampedStepIndex} of {workflow.steps.length}</span>
-          <span className="step-source">{step.sourceDoc}</span>
         </div>
-        <p className="step-source-detail">{step.sourceSection}</p>
         <h2>{step.title}</h2>
         <p className="step-body">{step.body}</p>
+
+        {step.checklist && step.checklist.length > 0 ? (
+          <div className="callout action-list">
+            <h3>Do this</h3>
+            <ul>
+              {step.checklist.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {step.image ? (
           <div className="step-image-wrap">
@@ -147,12 +155,18 @@ export function StepPage() {
 
         <div className="step-nav">
           <Link className="secondary-button" to={prevHref}>
-            {clampedStepIndex > 1 ? 'Previous step' : 'Back to filters'}
+            {clampedStepIndex > 1 ? 'Previous' : 'Back'}
           </Link>
           <Link className="primary-button" to={nextHref}>
-            {clampedStepIndex < workflow.steps.length ? 'Next step' : 'Done / review choices'}
+            {clampedStepIndex < workflow.steps.length ? 'Next' : 'Done'}
           </Link>
         </div>
+
+        <details className="source-details">
+          <summary>Source</summary>
+          <p>{step.sourceDoc}</p>
+          <p>{step.sourceSection}</p>
+        </details>
       </section>
     </main>
   );

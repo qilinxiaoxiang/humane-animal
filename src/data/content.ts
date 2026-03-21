@@ -1,4 +1,11 @@
-import { GuideEntry, GuideWorkflow, ReferenceDoc, SelectorDefinition, SelectorKey } from '../types';
+import {
+  GuideEntry,
+  GuideQuickPath,
+  GuideWorkflow,
+  ReferenceDoc,
+  SelectorDefinition,
+  SelectorKey,
+} from '../types';
 
 const birdSelectors: SelectorDefinition[] = [
   {
@@ -10,7 +17,7 @@ const birdSelectors: SelectorDefinition[] = [
       { value: 'finch', label: 'Finch - staff-only alternate diet' },
       { value: 'insectivore', label: 'Wren / insectivore - staff-only' },
       { value: 'cedar-waxwing', label: 'Cedar waxwing' },
-      { value: 'hummingbird', label: 'Hummingbird - staff-specific training' },
+      { value: 'hummingbird', label: 'Hummingbird - ask staff first' },
       { value: 'not-on-timer', label: 'Bird not on timer / adult / tube-fed group' },
     ],
   },
@@ -93,7 +100,7 @@ const makeSelectionKey = (selection: Partial<Record<SelectorKey, string>>) =>
 const birdWorkflows: GuideWorkflow[] = [
   {
     id: 'avian-standard-feed',
-    title: 'Standard Songbird Timer Feeding',
+    title: 'Feed a standard timer bird',
     summary: 'For common songbirds on a green feeding tag using HiPro.',
     appliesWhen: {
       speciesGroup: 'songbird-standard',
@@ -112,7 +119,27 @@ const birdWorkflows: GuideWorkflow[] = [
         sourceSection: 'Bird Timer Board; Types of Birds/Feedings',
       },
       {
-        id: 'avian-02-shut-doors',
+        id: 'avian-02-get-syringe',
+        title: 'Get a 1 cc luer slip syringe',
+        body: 'Use a plain 1 cc luer slip syringe for a standard timer songbird.',
+        cautions: [
+          'Never put a cannula tip on a luer slip syringe.',
+        ],
+        alerts: [],
+        sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Syringes',
+      },
+      {
+        id: 'avian-03-pull-hipro',
+        title: 'Pull up HiPro',
+        body: 'Fill the syringe with HiPro for this standard timer bird.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Types of Birds/Feedings',
+      },
+      {
+        id: 'avian-04-shut-doors',
         title: 'Shut the room doors',
         body: 'Shut the room doors before opening the cage or incubator.',
         cautions: [
@@ -126,40 +153,18 @@ const birdWorkflows: GuideWorkflow[] = [
         sourceSection: 'Room rules; Animal Escapes and Emergencies',
       },
       {
-        id: 'avian-03-read-species',
-        title: 'Read the species code on the chart',
-        body: 'Read the chart or alpha code so you know exactly which bird group you are feeding.',
-        cautions: ['Mixed-species cages are possible.'],
-        alerts: [],
-        image: '/guide-images/avian-utensils-and-species.png',
+        id: 'avian-05-check-temperature-and-condition',
+        title: 'Check that the bird is warm and responsive',
+        body: 'Do not start feeding until the bird looks alert enough to eat.',
+        cautions: ['The bird should not feel cold or look lethargic before feeding starts.'],
+        alerts: ['If the bird is cold, weak, squinting, puffed up, or breathing hard, stop and alert staff.'],
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
-        sourceSection: 'Types of Birds/Feedings; Alpha Codes',
-      },
-      {
-        id: 'avian-04-pull-hipro',
-        title: 'Pull up HiPro',
-        body: 'Pull up HiPro only for a standard timer songbird.',
-        cautions: [],
-        alerts: [],
-        sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
-        sourceSection: 'Types of Birds/Feedings',
-      },
-      {
-        id: 'avian-05-choose-syringe',
-        title: 'Choose a 1 cc luer slip syringe',
-        body: 'Use a 1 cc luer slip syringe by itself.',
-        cautions: [
-          'Never put a cannula tip on a luer slip syringe.',
-        ],
-        alerts: [],
-        image: '/guide-images/avian-utensils-and-species.png',
-        sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
-        sourceSection: 'Syringes',
+        sourceSection: 'Feeding Tips; When to Alert Staff',
       },
       {
         id: 'avian-06-wipe-tip',
-        title: 'Wipe excess food off the tip',
-        body: 'Wipe excess food off the syringe tip before feeding.',
+        title: 'Wipe food off the syringe tip',
+        body: 'Wipe extra food off the syringe tip before the first bite.',
         cautions: [],
         alerts: [],
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
@@ -167,7 +172,7 @@ const birdWorkflows: GuideWorkflow[] = [
       },
       {
         id: 'avian-07-hold-syringe',
-        title: 'Hold the syringe with hitchhiker hands',
+        title: 'Hold the syringe with hitchhiker grip',
         body: 'Wrap four fingers around the barrel and put your thumb on the plunger.',
         cautions: [],
         alerts: [],
@@ -230,7 +235,7 @@ const birdWorkflows: GuideWorkflow[] = [
       {
         id: 'avian-13-check-crop',
         title: 'Check the crop',
-        body: 'Look at the crop after each few bites.',
+        body: 'Look at the crop during the feed to see how full it is getting.',
         cautions: [
           'A full crop should look rounded, about two-thirds of the bird head size.',
         ],
@@ -240,7 +245,7 @@ const birdWorkflows: GuideWorkflow[] = [
       },
       {
         id: 'avian-14-stop-when-full',
-        title: 'Stop when the crop is full',
+        title: 'Stop when the crop looks full',
         body: 'Stop feeding when the bird stops gaping or the crop looks full and rounded.',
         cautions: [
           'Do not overfeed. The crop should digest between feedings.',
@@ -250,15 +255,22 @@ const birdWorkflows: GuideWorkflow[] = [
         sourceSection: 'When a Bird is Full',
       },
       {
-        id: 'avian-15-alert-if-unsafe',
-        title: 'Stop and alert staff if feeding becomes unsafe',
-        body: 'Stop the feed and alert staff if food enters the airway or the bird is cold or lethargic.',
+        id: 'avian-15-clean-up',
+        title: 'Clean food off the bird or nest edge if needed',
+        body: 'Wipe off any food that ended up on feathers, skin, or the nest edge.',
         cautions: [],
-        alerts: [
-          'Food in the nares, head flicking after a bad swallow, puffed feathers, squinting, labored breathing, lethargy, or decline all mean stop and call staff.',
-        ],
+        alerts: [],
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
-        sourceSection: 'How to Syringe Feed a Bird; Feeding Tips',
+        sourceSection: 'Feeding Tips; Keeping Babies/Nests Clean',
+      },
+      {
+        id: 'avian-16-wash-syringe',
+        title: 'Wash the syringe',
+        body: 'Wash the syringe in soapy water and leave it in Nolvasan when you are done.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Utensils and Sanitation',
       },
     ],
   },
@@ -284,7 +296,6 @@ const birdWorkflows: GuideWorkflow[] = [
           'Fruit must stay refrigerated between feedings.',
         ],
         alerts: [],
-        image: '/guide-images/avian-utensils-and-species.png',
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Types of Birds/Feedings - Cedar Waxwings',
       },
@@ -308,7 +319,7 @@ const birdWorkflows: GuideWorkflow[] = [
   {
     id: 'avian-finch-trained',
     title: 'Finch Feeding Path',
-    summary: 'Staff-trained path for finches using HiPro and Exact ratios.',
+    summary: 'Finch path using HiPro and Exact ratios.',
     appliesWhen: {
       speciesGroup: 'finch',
       taskVariant: 'feeding',
@@ -329,7 +340,6 @@ const birdWorkflows: GuideWorkflow[] = [
           'These tiny species require the dedicated setup shown near the sanitation station.',
         ],
         alerts: [],
-        image: '/guide-images/avian-utensils-and-species.png',
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Types of Birds/Feedings - Finches',
       },
@@ -347,9 +357,8 @@ const birdWorkflows: GuideWorkflow[] = [
           'Do not combine luer slip syringes with cannula tips.',
         ],
         alerts: [
-          'If you are not already trained on tiny-species technique, stop and hand off to staff.',
+          'If nobody has shown you this tiny-bird technique yet, stop and hand off to staff.',
         ],
-        image: '/guide-images/avian-utensils-and-species.png',
         sourceDoc: 'Avian Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Syringes; Types of Birds/Feedings - Finches',
       },
@@ -423,7 +432,7 @@ const birdWorkflows: GuideWorkflow[] = [
 const mammalWorkflows: GuideWorkflow[] = [
   {
     id: 'mammal-squirrel-feed',
-    title: 'Squirrel Hand Feeding',
+    title: 'Feed a squirrel',
     summary: 'Primary feeding path for squirrels with nipple and syringe.',
     appliesWhen: {
       speciesGroup: 'squirrel',
@@ -432,51 +441,93 @@ const mammalWorkflows: GuideWorkflow[] = [
     },
     steps: [
       {
-        id: 'squirrel-01-gather-supplies',
-        title: 'Gather squirrel feeding supplies',
-        body: 'Gather the squirrel feeding supplies from the treatment room and nursery first.',
-        cautions: [
-          'Volunteers gather their own supplies.',
-        ],
+        id: 'squirrel-01-get-syringes',
+        title: 'Get 1 cc syringes',
+        body: 'Get the 1 cc syringes you will use for this feed.',
+        cautions: ['Volunteers gather their own supplies.'],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Feeding Preparation',
       },
       {
-        id: 'squirrel-02-read-chart',
+        id: 'squirrel-02-get-nipple',
+        title: 'Get one short mini miracle nipple',
+        body: 'Get one short mini miracle nipple for the litter.',
+        cautions: ['Use the short nipple, not the other size.'],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation; Squirrel Hand Feeding',
+      },
+      {
+        id: 'squirrel-03-get-hot-water',
+        title: 'Get a cup of hot water',
+        body: 'Get the hot water cup before you prepare the formula syringes.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation',
+      },
+      {
+        id: 'squirrel-04-get-stim-tools',
+        title: 'Get cotton balls or Q-tips',
+        body: 'Get the stimulation supplies before you start the feed.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation; Stimming',
+      },
+      {
+        id: 'squirrel-05-get-water-cup',
+        title: 'Get a specimen cup of tap water',
+        body: 'Get the tap water cup before you start the feed.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation',
+      },
+      {
+        id: 'squirrel-06-get-towel',
+        title: 'Get a towel or blanket',
+        body: 'Get a towel or blanket to prop the squirrel up during the feed.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation; Squirrel Hand Feeding',
+      },
+      {
+        id: 'squirrel-07-read-chart',
         title: 'Read the chart',
-        body: 'Read the chart before pulling any formula.',
-        cautions: [
-          'Check both formula type and ratio.',
+        body: 'Read the chart and find the written feeding amount and formula type before you pull anything.',
+        checklist: [
+          'find the written amount',
+          'find the formula type',
         ],
+        cautions: [],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-03-pull-formula',
+        id: 'squirrel-08-check-age-line',
+        title: 'Check the age line on the chart',
+        body: 'Use the chart to decide which squirrel formula belongs to this baby.',
+        cautions: ['Under 5 weeks uses 32/40 SQ. Over 5 weeks uses 20/50 SQ.'],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Squirrel Hand Feeding',
+      },
+      {
+        id: 'squirrel-09-pull-formula',
         title: 'Pull formula into 1 cc syringes',
-        body: 'Pull the formula into 1 cc syringes.',
-        cautions: [
-          'Under 5 weeks get 32/40 SQ. Over 5 weeks get 20/50 SQ.',
-        ],
+        body: 'Pull the formula into 1 cc syringes using the type you just confirmed on the chart.',
+        checklist: ['Pull the amount you need for this feed.'],
+        cautions: [],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-04-get-nipple',
-        title: 'Get one short miracle nipple',
-        body: 'Get one short miracle nipple for the litter.',
-        cautions: [
-          'Use the short nipple, not the other size.',
-        ],
-        alerts: [],
-        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
-        sourceSection: 'Squirrel Hand Feeding',
-      },
-      {
-        id: 'squirrel-05-warm-syringes',
+        id: 'squirrel-10-warm-syringes',
         title: 'Warm the syringes',
         body: 'Place the syringes in hot water with the tips facing up.',
         cautions: [],
@@ -485,7 +536,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-06-stimulate',
+        id: 'squirrel-11-stimulate',
         title: 'Stimulate the squirrel',
         body: 'Stimulate the squirrel before feeding if the age requires it.',
         cautions: [
@@ -498,7 +549,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Stimming',
       },
       {
-        id: 'squirrel-07-sanitize-gloves',
+        id: 'squirrel-12-sanitize-gloves',
         title: 'Sanitize your gloves',
         body: 'Sanitize your gloves before the feed starts.',
         cautions: [],
@@ -507,19 +558,25 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-08-position',
+        id: 'squirrel-13-place-on-stomach',
         title: 'Place the squirrel on its stomach',
         body: 'Place the squirrel on its stomach on the counter.',
-        cautions: [
-          'Use a towel or blanket to prop the baby up.',
-          'If you feed off the counter, support the hind feet.',
-        ],
+        cautions: [],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-09-test-temp',
+        id: 'squirrel-14-prop-body',
+        title: 'Prop the squirrel with the towel or blanket',
+        body: 'Use the towel or blanket to keep the squirrel upright enough to feed safely.',
+        cautions: ['If you feed off the counter, support the hind feet.'],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Squirrel Hand Feeding',
+      },
+      {
+        id: 'squirrel-15-test-temp',
         title: 'Test formula temperature on your wrist',
         body: 'Test the formula temperature on your wrist.',
         cautions: [
@@ -532,7 +589,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Temps; When to Alert Staff; Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-10-place-nipple',
+        id: 'squirrel-16-place-nipple',
         title: 'Place the nipple in the mouth',
         body: 'Place the nipple in the squirrel mouth.',
         cautions: [],
@@ -541,7 +598,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding',
       },
       {
-        id: 'squirrel-11-push-slightly',
+        id: 'squirrel-17-push-slightly',
         title: 'Push the plunger slightly',
         body: 'Push the syringe plunger slightly to start the feed.',
         cautions: [
@@ -552,7 +609,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding; Tips',
       },
       {
-        id: 'squirrel-12-go-slow',
+        id: 'squirrel-18-go-slow',
         title: 'Go slow',
         body: 'Keep the flow slow enough that formula does not pool or spill.',
         cautions: [
@@ -565,7 +622,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding; Tips; Aspiration',
       },
       {
-        id: 'squirrel-13-rotate-littermates',
+        id: 'squirrel-19-rotate-littermates',
         title: 'Rotate littermates if needed',
         body: 'Rotate to another baby if one baby is feeding too slowly.',
         cautions: [
@@ -576,7 +633,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Squirrel Hand Feeding; Tips',
       },
       {
-        id: 'squirrel-14-call-after-15',
+        id: 'squirrel-20-call-after-15',
         title: 'Call staff after 15 minutes',
         body: 'Call staff if one squirrel feeding reaches 15 minutes.',
         cautions: [],
@@ -590,7 +647,7 @@ const mammalWorkflows: GuideWorkflow[] = [
   },
   {
     id: 'mammal-opossum-feed',
-    title: 'Opossum Tube Feeding',
+    title: 'Feed an opossum',
     summary: 'Tube feeding path for opossums with catheter sizing and placement checks.',
     appliesWhen: {
       speciesGroup: 'opossum',
@@ -599,29 +656,85 @@ const mammalWorkflows: GuideWorkflow[] = [
     },
     steps: [
       {
-        id: 'opossum-01-gather-supplies',
-        title: 'Gather opossum feeding supplies',
-        body: 'Gather the opossum feeding supplies first.',
+        id: 'opossum-01-get-syringe',
+        title: 'Get the syringe',
+        body: 'Get the syringe size you need for this feed.',
         cautions: [],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Feeding Preparation',
       },
       {
-        id: 'opossum-02-read-chart',
+        id: 'opossum-02-get-tube',
+        title: 'Get one French catheter tube',
+        body: 'Get one catheter tube for the litter before you start.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation',
+      },
+      {
+        id: 'opossum-03-get-hot-water',
+        title: 'Get a cup of hot water',
+        body: 'Get the hot water cup before warming the formula syringe.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation',
+      },
+      {
+        id: 'opossum-04-get-lubricant',
+        title: 'Get lubricant',
+        body: 'Get lubricant before tube placement.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation; Tips',
+      },
+      {
+        id: 'opossum-05-get-stim-tools',
+        title: 'Get cotton balls or Q-tips',
+        body: 'Get the stimulation supplies before you start the feed.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation; Stimming',
+      },
+      {
+        id: 'opossum-06-get-water-cup',
+        title: 'Get a specimen cup of tap water',
+        body: 'Get the tap water cup before you start the feed.',
+        cautions: [],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Feeding Preparation',
+      },
+      {
+        id: 'opossum-07-read-chart',
         title: 'Read the chart',
-        body: 'Read the chart before choosing formula or tube size.',
-        cautions: [
-          'Under 45 grams get 32/40 Op. Over 45 grams get 25/30 Op.',
+        body: 'Read the chart before you pull formula or place a tube.',
+        checklist: [
+          'find the written amount',
+          'find the formula type',
         ],
+        cautions: [],
         alerts: [],
         sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-03-pull-formula',
-        title: 'Pull the formula',
-        body: 'Pull the formula into the syringe.',
+        id: 'opossum-08-check-weight-line',
+        title: 'Check the weight line on the chart',
+        body: 'Use the chart to decide which opossum formula belongs to this baby.',
+        cautions: ['Under 45 grams get 32/40 Op. Over 45 grams get 25/30 Op.'],
+        alerts: [],
+        sourceDoc: 'Mammal Nursery Guide - VOLUNTEERS.pdf',
+        sourceSection: 'Opossum Tube Feeding',
+      },
+      {
+        id: 'opossum-09-pull-formula',
+        title: 'Pull the formula into the syringe',
+        body: 'Pull the amount from the chart into the syringe you just chose.',
         cautions: [
           'Common syringe sizes are 3 cc, 6 cc, or 10 cc max.',
         ],
@@ -631,7 +744,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-04-remove-bubbles',
+        id: 'opossum-10-remove-bubbles',
         title: 'Remove the air bubbles',
         body: 'Point the syringe tip up to remove the air bubbles.',
         cautions: [],
@@ -640,9 +753,9 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-05-choose-tube',
+        id: 'opossum-11-choose-tube',
         title: 'Choose the tube size',
-        body: 'Choose the French catheter size for the opossum.',
+        body: 'Choose the French catheter size that fits this baby.',
         cautions: [
           'Most incubator or kennel-cab babies use 3.5 mm. Bigger active babies may need 5 mm.',
         ],
@@ -652,7 +765,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding; Tips',
       },
       {
-        id: 'opossum-06-warm-syringe',
+        id: 'opossum-12-warm-syringe',
         title: 'Warm the syringe',
         body: 'Place the syringe in hot water to warm the formula.',
         cautions: [
@@ -663,7 +776,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-07-stimulate',
+        id: 'opossum-13-stimulate',
         title: 'Stimulate the opossum if needed',
         body: 'Stimulate the opossum if the age requires it.',
         cautions: [
@@ -676,7 +789,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Stimming',
       },
       {
-        id: 'opossum-08-sanitize-gloves',
+        id: 'opossum-14-sanitize-gloves',
         title: 'Sanitize your gloves',
         body: 'Sanitize your gloves before tube placement.',
         cautions: [],
@@ -685,7 +798,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-09-prime-tube',
+        id: 'opossum-15-prime-tube',
         title: 'Prime the tube',
         body: 'Push enough formula through the tube to prime it.',
         cautions: [],
@@ -694,7 +807,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-10-test-temp',
+        id: 'opossum-16-test-temp',
         title: 'Test the temperature on your wrist',
         body: 'Test the formula temperature on your wrist.',
         cautions: [
@@ -707,7 +820,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Temps; When to Alert Staff; Opossum Tube Feeding',
       },
       {
-        id: 'opossum-11-hold-c-grip',
+        id: 'opossum-17-hold-c-grip',
         title: 'Hold the opossum in a modified C grip',
         body: 'Hold the opossum in a modified C grip.',
         cautions: [
@@ -719,7 +832,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding; Tips',
       },
       {
-        id: 'opossum-12-pass-tube',
+        id: 'opossum-18-pass-tube',
         title: 'Pass the tube into the stomach',
         body: 'Pass the tube into the stomach.',
         cautions: [
@@ -734,7 +847,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding; Tips',
       },
       {
-        id: 'opossum-13-hold-base',
+        id: 'opossum-19-hold-base',
         title: 'Hold the base of the tube',
         body: 'Hold the base of the tube where it connects to the syringe.',
         cautions: [
@@ -746,7 +859,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-14-push-test-amount',
+        id: 'opossum-20-push-test-amount',
         title: 'Push a small test amount',
         body: 'Push a small test amount of milk first.',
         cautions: [],
@@ -755,7 +868,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-15-check-airway',
+        id: 'opossum-21-check-airway',
         title: 'Check the nose and mouth',
         body: 'Check that no milk is coming out of the nose or mouth.',
         cautions: [],
@@ -766,7 +879,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding; Aspiration',
       },
       {
-        id: 'opossum-16-finish-slowly',
+        id: 'opossum-22-finish-slowly',
         title: 'Finish the feed slowly',
         body: 'Finish the rest of the feed slowly if the airway stays clear.',
         cautions: [
@@ -777,7 +890,7 @@ const mammalWorkflows: GuideWorkflow[] = [
         sourceSection: 'Opossum Tube Feeding',
       },
       {
-        id: 'opossum-17-pinch-and-remove',
+        id: 'opossum-23-pinch-and-remove',
         title: 'Pinch the tube and remove it',
         body: 'Pinch the tube and pull it out slowly when the feed is done.',
         cautions: [],
@@ -855,14 +968,14 @@ const mammalWorkflows: GuideWorkflow[] = [
 const formulaWorkflows: GuideWorkflow[] = [
   {
     id: 'formula-mixing',
-    title: 'Formula Mixing Workflow',
+    title: 'Make formula',
     summary: 'For preparing formula containers based on the staff-made list.',
     appliesWhen: {},
     steps: [
       {
         id: 'formula-01-get-list',
         title: 'Get the formula list',
-        body: 'Get the staff-made formula list first.',
+        body: 'Start with the staff-made formula list, not memory.',
         cautions: [
           'Ask staff for a list if one has not been made yet.',
         ],
@@ -872,7 +985,7 @@ const formulaWorkflows: GuideWorkflow[] = [
       },
       {
         id: 'formula-02-read-container',
-        title: 'Read the container abbreviation',
+        title: 'Read the container abbreviation on the list',
         body: 'Read the container abbreviation on the list.',
         cautions: [],
         alerts: [],
@@ -882,7 +995,7 @@ const formulaWorkflows: GuideWorkflow[] = [
       },
       {
         id: 'formula-03-choose-container',
-        title: 'Choose the container',
+        title: 'Pick the matching container',
         body: 'Choose the matching container.',
         cautions: [],
         alerts: [],
@@ -893,7 +1006,7 @@ const formulaWorkflows: GuideWorkflow[] = [
       {
         id: 'formula-04-check-water',
         title: 'Choose the correct water',
-        body: 'Choose the correct water before mixing.',
+        body: 'Pick the right water before you measure anything.',
         cautions: [
           'Use pre-boiled tap water for most formula.',
           'Use spring water for Eastern cottontail formula.',
@@ -904,7 +1017,7 @@ const formulaWorkflows: GuideWorkflow[] = [
       },
       {
         id: 'formula-05-read-ratio-chart',
-        title: 'Read the mixing ratio chart',
+        title: 'Read the wall mixing chart',
         body: 'Read the Formula Mixing Guide chart on the wall.',
         cautions: [
           'Ratios are by volume, not by weight.',
@@ -915,21 +1028,29 @@ const formulaWorkflows: GuideWorkflow[] = [
         sourceSection: 'Mixing the Formula',
       },
       {
-        id: 'formula-06-measure-to-container',
-        title: 'Measure to the container target',
-        body: 'Measure enough mixture to fill the container to the target level.',
-        cautions: [
-          'Fill to the top unless the list says otherwise.',
-        ],
+        id: 'formula-06-measure-powder',
+        title: 'Measure the powder by volume',
+        body: 'Measure the powder amount shown on the wall chart.',
+        cautions: ['Ratios are by volume, not by weight.'],
         alerts: [],
         image: '/guide-images/formula-containers-and-station.png',
         sourceDoc: 'Formula How To Guide.pdf',
-        sourceSection: 'Choosing a Container; Mixing the Formula',
+        sourceSection: 'Mixing the Formula',
       },
       {
-        id: 'formula-07-shake-or-blend',
+        id: 'formula-07-measure-water',
+        title: 'Measure the water by volume',
+        body: 'Measure the water amount shown on the wall chart.',
+        cautions: ['Fill to the target level unless the list says otherwise.'],
+        alerts: [],
+        image: '/guide-images/formula-containers-and-station.png',
+        sourceDoc: 'Formula How To Guide.pdf',
+        sourceSection: 'Mixing the Formula',
+      },
+      {
+        id: 'formula-08-shake-or-blend',
         title: 'Mix the formula',
-        body: 'Mix the formula with the correct method for the container size.',
+        body: 'Use the right mixing method for the container you picked.',
         cautions: [
           'Shake specimen cups with a blender ball.',
           'Blend anything larger than a medium specimen cup.',
@@ -941,7 +1062,7 @@ const formulaWorkflows: GuideWorkflow[] = [
         sourceSection: 'Mixing the Formula',
       },
       {
-        id: 'formula-08-add-lactase',
+        id: 'formula-09-add-lactase',
         title: 'Add lactase if this is opossum formula',
         body: 'Add lactase drops if the formula is for opossums.',
         cautions: [
@@ -952,7 +1073,7 @@ const formulaWorkflows: GuideWorkflow[] = [
         sourceSection: 'Mixing the Formula',
       },
       {
-        id: 'formula-09-alert-new-container',
+        id: 'formula-10-alert-new-container',
         title: 'Alert staff if you opened a new formula powder',
         body: 'Alert staff if you had to open a brand-new formula container.',
         cautions: [
@@ -963,9 +1084,9 @@ const formulaWorkflows: GuideWorkflow[] = [
         sourceSection: 'Mixing the Formula',
       },
       {
-        id: 'formula-10-label',
+        id: 'formula-11-label',
         title: 'Label the container',
-        body: 'Label the container with the formula name and expiration.',
+        body: 'Write the formula name and expiration on the container.',
         cautions: [
           'Include the species abbreviation after the ratio.',
           'Use Exp., date, and AM or PM.',
@@ -975,9 +1096,9 @@ const formulaWorkflows: GuideWorkflow[] = [
         sourceSection: 'Labels',
       },
       {
-        id: 'formula-11-store',
+        id: 'formula-12-store',
         title: 'Store the finished formula in the fridge',
-        body: 'Store the finished formula in the Formula Fridge.',
+        body: 'Put the finished formula in the Formula Fridge.',
         cautions: [
           'Try to consolidate newer formula together.',
           'Fox Valley formula expires 24 hours after mixing.',
@@ -1268,7 +1389,7 @@ const qualityWorkflows: GuideWorkflow[] = [
   },
   {
     id: 'quality-other',
-    title: 'Quality Care - Other QC Tasks',
+    title: 'Do another quality care job',
     summary: 'Downtime work when dishes and laundry are already under control.',
     appliesWhen: {
       taskVariant: 'other',
@@ -1302,9 +1423,9 @@ export const guideEntries: GuideEntry[] = [
   {
     id: 'avian-nursery',
     type: 'workflow',
-    title: 'Avian Nursery',
-    shortTitle: 'Avian',
-    description: 'Timer bird feeding, syringe choice, room rules, and escalation notes for volunteer bird care.',
+    title: 'Feed birds',
+    shortTitle: 'Birds',
+    description: 'Use this when you are feeding a bird from a green-tag timer cage.',
     accent: 'sunrise',
     icon: 'Wing',
     sourceDocs: ['Avian Nursery Guide - VOLUNTEERS.pdf'],
@@ -1314,16 +1435,16 @@ export const guideEntries: GuideEntry[] = [
       'Do not feed cold or lethargic birds.',
       'Special birds may require staff-only handling.',
     ],
-    trainingNote: 'Tiny species and hummingbirds need specific training.',
+    trainingNote: 'Tiny species and hummingbirds are special cases. Check with staff first.',
     relatedReferenceIds: ['baby-birds-class', 'volunteer-handbook'],
     workflows: birdWorkflows,
   },
   {
     id: 'mammal-nursery',
     type: 'workflow',
-    title: 'Mammal Nursery',
+    title: 'Feed mammals',
     shortTitle: 'Mammals',
-    description: 'Baby mammal handling, squirrel hand feeding, opossum tube feeding, and nursery safety.',
+    description: 'Use this when you are feeding a squirrel or opossum baby.',
     accent: 'meadow',
     icon: 'Paw',
     sourceDocs: ['Mammal Nursery Guide - VOLUNTEERS.pdf'],
@@ -1331,18 +1452,18 @@ export const guideEntries: GuideEntry[] = [
     quickNotes: [
       'Use dot markings to track littermates.',
       'Warmth matters before every feeding.',
-      'Tube feeding requires checked-off technique.',
+      'If you are unsure who should do the feed, ask staff first.',
     ],
-    trainingNote: 'If you are not trained on the feeding technique, this guide routes you to stop and get staff.',
+    trainingNote: 'If you need help before starting the feed, this guide routes you to staff instructions.',
     relatedReferenceIds: ['baby-mammals-class', 'volunteer-handbook'],
     workflows: mammalWorkflows,
   },
   {
     id: 'formula-how-to',
     type: 'workflow',
-    title: 'Formula How To',
+    title: 'Make formula',
     shortTitle: 'Formula',
-    description: 'Standalone support workflow for container choice, mixing, water selection, and labeling.',
+    description: 'Use the staff list and wall chart to mix and label formula.',
     accent: 'copper',
     icon: 'Flask',
     sourceDocs: ['Formula How To Guide.pdf'],
@@ -1386,9 +1507,9 @@ export const guideEntries: GuideEntry[] = [
   {
     id: 'quality-care',
     type: 'workflow',
-    title: 'Quality Care',
+    title: 'Do quality care',
     shortTitle: 'QC',
-    description: 'Housekeeping-style volunteer work including dishes, laundry, and other support tasks.',
+    description: 'Wash dishes, do laundry, or handle assigned support work.',
     accent: 'harbor',
     icon: 'Spark',
     sourceDocs: ['Quality Care Guide.pdf'],
@@ -1577,8 +1698,6 @@ export const findMatchingWorkflows = (
 
 export const getFirstWorkflowForEntry = (entry: GuideEntry) => entry.workflows[0];
 
-export const getSelectionKey = makeSelectionKey;
-
 export const getBlockedSelectionMessage = (
   entryId: string,
   selection: Partial<Record<SelectorKey, string>>,
@@ -1586,10 +1705,10 @@ export const getBlockedSelectionMessage = (
   if (entryId === 'mammal-nursery' && selection.taskVariant === 'feeding' && selection.specialTrainingRequired !== 'yes') {
     return {
       title: 'Do not start mammal feeding from this screen yet',
-      body: 'Squirrel feeding and opossum tube feeding need hands-on checkoff first. Get a staff member or checked-off volunteer, then come back and set training to confirmed.',
+      body: 'Squirrel feeding and opossum tube feeding need a staff handoff first if you are not the person doing the feed.',
       actions: [
         'Show the cage chart to staff.',
-        'Ask who is checked off for this feed.',
+        'Ask who should do this feed.',
         'Do not warm formula and try anyway.',
       ],
     };
@@ -1603,10 +1722,10 @@ export const getBlockedSelectionMessage = (
     selection.specialTrainingRequired !== 'yes'
   ) {
     return {
-      title: 'This bird type needs staff-specific training',
+      title: 'This bird type needs staff help first',
       body: 'Tiny birds, insectivores, and hummingbirds are not a general volunteer feeding path.',
       actions: [
-        'Keep the cage shut until trained help arrives.',
+        'Keep the cage shut until staff help arrives.',
         'Tell staff exactly which species group is on the tag.',
         'Do not substitute the standard songbird workflow.',
       ],
@@ -1625,4 +1744,174 @@ export const getBlockedSelectionMessage = (
   }
 
   return null;
+};
+
+export const getQuickPaths = (entry: GuideEntry): GuideQuickPath[] => {
+  if (entry.id === 'avian-nursery') {
+    return [
+      {
+        id: 'avian-standard',
+        label: 'Standard songbird timer',
+        description: 'Regular green-tag timer bird that gets HiPro.',
+        selection: {
+          speciesGroup: 'songbird-standard',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'yes',
+        },
+      },
+      {
+        id: 'avian-cedar-waxwing',
+        label: 'Cedar waxwing',
+        description: 'Fruit plus HiPro in the waxwing ratio.',
+        selection: {
+          speciesGroup: 'cedar-waxwing',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'yes',
+        },
+      },
+      {
+        id: 'avian-handling',
+        label: 'Room safety / handling',
+        description: 'Quiet rules, doors, blocking escapes, and basic handling.',
+        selection: {
+          taskVariant: 'handling',
+        },
+      },
+      {
+        id: 'avian-finch',
+        label: 'Finch',
+        description: 'Staff-specific feeding path.',
+        selection: {
+          speciesGroup: 'finch',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'no',
+        },
+      },
+      {
+        id: 'avian-insectivore',
+        label: 'Wren / insectivore',
+        description: 'Staff-specific feeding path.',
+        selection: {
+          speciesGroup: 'insectivore',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'no',
+        },
+      },
+      {
+        id: 'avian-hummingbird',
+        label: 'Hummingbird',
+        description: 'Staff-specific feeding path.',
+        selection: {
+          speciesGroup: 'hummingbird',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'no',
+        },
+      },
+      {
+        id: 'avian-not-on-timer',
+        label: 'Bird not on timer',
+        description: 'Adult songbird, waterbird, pigeon, dove, or bird of prey.',
+        selection: {
+          speciesGroup: 'not-on-timer',
+          taskVariant: 'feeding',
+        },
+      },
+    ];
+  }
+
+  if (entry.id === 'mammal-nursery') {
+    return [
+      {
+        id: 'mammal-squirrel',
+        label: 'Squirrel hand feeding',
+        description: 'Step guide for squirrel feeding.',
+        selection: {
+          speciesGroup: 'squirrel',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'yes',
+        },
+      },
+      {
+        id: 'mammal-opossum',
+        label: 'Opossum tube feeding',
+        description: 'Step guide for opossum feeding.',
+        selection: {
+          speciesGroup: 'opossum',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'yes',
+        },
+      },
+      {
+        id: 'mammal-handling',
+        label: 'Room safety / handling',
+        description: 'C-grip, gloves, doors, and dot IDs.',
+        selection: {
+          taskVariant: 'handling',
+        },
+      },
+      {
+        id: 'mammal-call-staff',
+        label: 'I need staff help first',
+        description: 'Show the stop instructions instead of a feeding flow.',
+        selection: {
+          speciesGroup: 'squirrel',
+          taskVariant: 'feeding',
+          specialTrainingRequired: 'no',
+        },
+      },
+    ];
+  }
+
+  if (entry.id === 'formula-how-to') {
+    return [
+      {
+        id: 'formula-main',
+        label: 'Make formula',
+        description: 'Container, water, mixing, labeling, and fridge storage.',
+        selection: {
+          speciesGroup: 'formula',
+          ageStage: 'general',
+          taskVariant: 'mixing',
+          specialTrainingRequired: 'yes',
+        },
+      },
+    ];
+  }
+
+  if (entry.id === 'quality-care') {
+    return [
+      {
+        id: 'quality-dishes',
+        label: 'Wash dishes',
+        description: 'Dirty Dish Cart, dishwasher, bleach fallback, drying rack.',
+        selection: {
+          speciesGroup: 'quality-care',
+          ageStage: 'general',
+          taskVariant: 'dishes',
+        },
+      },
+      {
+        id: 'quality-laundry',
+        label: 'Do laundry',
+        description: 'Washer, detergent remote, lint trap, dryer, folding.',
+        selection: {
+          speciesGroup: 'quality-care',
+          ageStage: 'general',
+          taskVariant: 'laundry',
+        },
+      },
+      {
+        id: 'quality-other',
+        label: 'Other QC task',
+        description: 'Ask staff first, then do the assigned support task.',
+        selection: {
+          speciesGroup: 'quality-care',
+          ageStage: 'general',
+          taskVariant: 'other',
+        },
+      },
+    ];
+  }
+
+  return [];
 };

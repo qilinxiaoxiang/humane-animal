@@ -1,24 +1,115 @@
-import { Link, useNavigate, useSearchParams, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   findGuideEntry,
   findMatchingWorkflows,
   getBlockedSelectionMessage,
-  referenceDocs,
 } from '../data/content';
 import { SelectorKey } from '../types';
 
-const selectorKeys: SelectorKey[] = [
-  'speciesGroup',
-  'ageStage',
-  'taskVariant',
-  'specialTrainingRequired',
+type DecisionOption = {
+  value: string;
+  label: string;
+  description: string;
+};
+
+type DecisionStep = {
+  key: string;
+  title: string;
+  when?: (answers: Record<string, string>) => boolean;
+  options: DecisionOption[];
+};
+
+const avianSteps: DecisionStep[] = [
+  {
+    key: 'birdType',
+    title: 'What bird is on the green tag?',
+    options: [
+      { value: 'songbird-standard', label: 'Standard songbird', description: 'The tag shows a normal timer bird that gets HiPro.' },
+      { value: 'cedar-waxwing', label: 'Cedar waxwing', description: 'This bird gets fruit plus HiPro.' },
+      { value: 'special-trained', label: 'Finch, wren, or hummingbird', description: 'This is a special feeding case. Stop and get staff.' },
+      { value: 'not-on-timer', label: 'Not a green-tag timer bird', description: 'Adult songbird, waterbird, pigeon, dove, or bird of prey.' },
+    ],
+  },
 ];
+
+const mammalSteps: DecisionStep[] = [
+  {
+    key: 'species',
+    title: 'Which mammal are you feeding?',
+    options: [
+      { value: 'squirrel', label: 'Squirrel', description: 'Bottle feeding steps for a squirrel baby.' },
+      { value: 'opossum', label: 'Opossum', description: 'Tube feeding steps for a baby opossum.' },
+      { value: 'call-staff', label: 'I need staff help first', description: 'Show the stop instructions instead of the feeding flow.' },
+    ],
+  },
+];
+
+const qualitySteps: DecisionStep[] = [
+  {
+    key: 'task',
+    title: 'What job are you doing?',
+    options: [
+      { value: 'dishes', label: 'Wash dishes', description: 'Dirty Dish Cart, dishwasher, bleach fallback.' },
+      { value: 'laundry', label: 'Do laundry', description: 'Washer, dryer, lint trap, folding.' },
+      { value: 'other', label: 'Other QC task', description: 'Ask staff first, then do the assigned support task.' },
+    ],
+  },
+];
+
+function getDecisionSteps(entryId: string): DecisionStep[] {
+  if (entryId === 'avian-nursery') return avianSteps;
+  if (entryId === 'mammal-nursery') return mammalSteps;
+  if (entryId === 'quality-care') return qualitySteps;
+  return [];
+}
+
+function buildSelection(
+  entryId: string,
+  answers: Record<string, string>,
+): Partial<Record<SelectorKey, string>> {
+  if (entryId === 'avian-nursery') {
+    if (answers.birdType === 'songbird-standard') {
+      return { taskVariant: 'feeding', speciesGroup: 'songbird-standard', specialTrainingRequired: 'yes' };
+    }
+    if (answers.birdType === 'cedar-waxwing') {
+      return { taskVariant: 'feeding', speciesGroup: 'cedar-waxwing', specialTrainingRequired: 'yes' };
+    }
+    if (answers.birdType === 'special-trained') {
+      return { taskVariant: 'feeding', speciesGroup: 'finch', specialTrainingRequired: 'no' };
+    }
+    if (answers.birdType === 'not-on-timer') {
+      return { taskVariant: 'feeding', speciesGroup: 'not-on-timer' };
+    }
+  }
+
+  if (entryId === 'mammal-nursery') {
+    if (answers.species === 'squirrel') {
+      return { taskVariant: 'feeding', speciesGroup: 'squirrel', specialTrainingRequired: 'yes' };
+    }
+    if (answers.species === 'opossum') {
+      return { taskVariant: 'feeding', speciesGroup: 'opossum', specialTrainingRequired: 'yes' };
+    }
+    if (answers.species === 'call-staff') {
+      return { taskVariant: 'feeding', speciesGroup: 'squirrel', specialTrainingRequired: 'no' };
+    }
+  }
+
+  if (entryId === 'formula-how-to') {
+    return { speciesGroup: 'formula', ageStage: 'general', taskVariant: 'mixing', specialTrainingRequired: 'yes' };
+  }
+
+  if (entryId === 'quality-care') {
+    return { speciesGroup: 'quality-care', ageStage: 'general', taskVariant: answers.task };
+  }
+
+  return {};
+}
 
 export function GuidePage() {
   const { entryId } = useParams();
-  const entry = findGuideEntry(entryId);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const entry = findGuideEntry(entryId);
 
   if (!entry) {
     return (
@@ -31,131 +122,127 @@ export function GuidePage() {
     );
   }
 
-  const selection = selectorKeys.reduce((acc, key) => {
-    const value = searchParams.get(key);
-    if (value) acc[key] = value;
-    return acc;
-  }, {} as Partial<Record<SelectorKey, string>>);
+  const decisionSteps = getDecisionSteps(entry.id);
+  const answers = Object.fromEntries(searchParams.entries());
+  const visibleSteps = decisionSteps.filter((step) => !step.when || step.when(answers));
+  const nextStep = visibleSteps.find((step) => !answers[step.key]);
+  const selection = buildSelection(entry.id, answers);
+  const workflow = !nextStep ? findMatchingWorkflows(entry, selection)[0] ?? null : null;
+  const blockedMessage = !nextStep ? getBlockedSelectionMessage(entry.id, selection) : null;
 
-  const defaults = entry.selectors.reduce((acc, selector) => {
-    if (selection[selector.key]) {
-      acc[selector.key] = selection[selector.key];
-      return acc;
-    }
-    acc[selector.key] = selector.options[0]?.value;
-    return acc;
-  }, {} as Partial<Record<SelectorKey, string>>);
-
-  const matches = findMatchingWorkflows(entry, defaults);
-  const selectedWorkflow = matches[0] ?? null;
-  const blockedMessage = getBlockedSelectionMessage(entry.id, defaults);
-  const relatedDocs = referenceDocs.filter((doc) => entry.relatedReferenceIds.includes(doc.id));
-
-  const handleStart = () => {
-    if (!selectedWorkflow) return;
+  const setAnswer = (key: string, value: string) => {
     const params = new URLSearchParams();
-    Object.entries(defaults).forEach(([key, value]) => {
+    decisionSteps.forEach((step) => {
+      if (step.key === key) {
+        params.set(step.key, value);
+        return;
+      }
+      if (answers[step.key] && !nextStep) {
+        params.set(step.key, answers[step.key]);
+      }
+      if (answers[step.key] && nextStep && decisionSteps.indexOf(step) < decisionSteps.indexOf(nextStep)) {
+        params.set(step.key, answers[step.key]);
+      }
+    });
+    navigate(`/guide/${entry.id}?${params.toString()}`);
+  };
+
+  const resetTo = (stepKey: string) => {
+    const params = new URLSearchParams();
+    for (const step of decisionSteps) {
+      if (step.key === stepKey) break;
+      if (answers[step.key]) params.set(step.key, answers[step.key]);
+    }
+    navigate(`/guide/${entry.id}?${params.toString()}`);
+  };
+
+  const startWorkflow = () => {
+    if (!workflow) return;
+    const params = new URLSearchParams();
+    Object.entries(selection).forEach(([key, value]) => {
       if (value) params.set(key, value);
     });
-    params.set('workflowId', selectedWorkflow.id);
+    params.set('workflowId', workflow.id);
     navigate(`/guide/${entry.id}/step/1?${params.toString()}`);
   };
 
   return (
     <main className="page">
-      <section className={`plain-card accent-border-${entry.accent}`}>
+      <section className="plain-card compact-header">
         <Link className="back-link" to="/">
-          ← All entries
+          ← Home
         </Link>
-        <p className="eyebrow">{entry.shortTitle}</p>
         <h1>{entry.title}</h1>
         <p className="lead-copy">{entry.description}</p>
-        <div className="badge-row">
-          {entry.quickNotes.map((note) => (
-            <span key={note} className="note-badge">
-              {note}
-            </span>
-          ))}
-        </div>
-        {entry.trainingNote ? <p className="training-note">{entry.trainingNote}</p> : null}
       </section>
 
-      <section className="plain-card">
-        <div className="section-heading">
-          <h2>Choose Your Path</h2>
-          <p>Your selection controls which step-by-step workflow opens.</p>
-        </div>
-        <div className="selector-grid">
-          {entry.selectors.map((selector) => (
-            <label className="selector-field" key={selector.key}>
-              <span>{selector.label}</span>
-              <select
-                value={defaults[selector.key] ?? ''}
-                onChange={(event) => {
-                  const next = new URLSearchParams(searchParams);
-                  next.set(selector.key, event.target.value);
-                  navigate(`/guide/${entry.id}?${next.toString()}`);
-                }}
-              >
-                {selector.options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <small>{selector.helper}</small>
-            </label>
-          ))}
-        </div>
+      {visibleSteps
+        .filter((step) => answers[step.key])
+        .map((step) => {
+          const choice = step.options.find((option) => option.value === answers[step.key]);
+          if (!choice) return null;
+          return (
+            <section className="plain-card answer-card" key={step.key}>
+              <p className="answer-label">{step.title}</p>
+              <div className="answer-row">
+                <div>
+                  <strong>{choice.label}</strong>
+                  <p className="lead-copy">{choice.description}</p>
+                </div>
+                <button className="secondary-button small-button" onClick={() => resetTo(step.key)} type="button">
+                  Change
+                </button>
+              </div>
+            </section>
+          );
+        })}
 
-        <div className="match-panel">
-          <div>
-            <p className="eyebrow">Current Match</p>
-            <h3>{selectedWorkflow ? selectedWorkflow.title : blockedMessage?.title ?? 'No action flow available'}</h3>
-            <p>{selectedWorkflow ? selectedWorkflow.summary : blockedMessage?.body ?? 'Adjust the selectors to find a valid step flow.'}</p>
+      {nextStep ? (
+        <section className="plain-card">
+          <div className="section-heading">
+            <h2>{nextStep.title}</h2>
           </div>
-          <button className="primary-button" disabled={!selectedWorkflow} onClick={handleStart} type="button">
-            Start Step Guide
-          </button>
-        </div>
+          <div className="quick-paths">
+            {nextStep.options.map((option) => (
+              <button
+                key={option.value}
+                className="path-card"
+                onClick={() => setAnswer(nextStep.key, option.value)}
+                type="button"
+              >
+                <span className="path-title">{option.label}</span>
+                <span className="path-description">{option.description}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-        {blockedMessage ? (
-          <div className="warning-box">
-            <strong>{blockedMessage.title}</strong>
-            <p>{blockedMessage.body}</p>
+      {!nextStep && workflow ? (
+        <section className="plain-card">
+          <div className="section-heading">
+            <h2>{workflow.title}</h2>
+            <p>{workflow.steps.length} small steps</p>
+          </div>
+          <button className="primary-button full-button" onClick={startWorkflow} type="button">
+            Start steps
+          </button>
+        </section>
+      ) : null}
+
+      {!nextStep && blockedMessage ? (
+        <section className="plain-card">
+          <h2>{blockedMessage.title}</h2>
+          <p className="lead-copy">{blockedMessage.body}</p>
+          <div className="callout alert">
             <ul>
               {blockedMessage.actions.map((action) => (
                 <li key={action}>{action}</li>
               ))}
             </ul>
           </div>
-        ) : null}
-
-        {!blockedMessage && matches.length === 0 ? (
-          <div className="warning-box">
-            <strong>No exact workflow matched.</strong>
-            <p>
-              This combination does not have an action flow yet. Adjust your selections to get a
-              valid path.
-            </p>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="plain-card">
-        <div className="section-heading">
-          <h2>Related Reference Docs</h2>
-          <p>Open these for policy or class-style background without losing your selected guide path.</p>
-        </div>
-        <div className="linked-docs">
-          {relatedDocs.map((doc) => (
-            <Link key={doc.id} className="linked-doc" to={`/reference/${doc.id}`}>
-              <strong>{doc.title}</strong>
-              <span>{doc.description}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+        </section>
+      ) : null}
     </main>
   );
 }

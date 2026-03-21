@@ -56,6 +56,13 @@ export type GuideEntry = {
   workflows: GuideWorkflow[];
 };
 
+export type GuideQuickPath = {
+  id: string;
+  label: string;
+  description: string;
+  selection: Partial<Record<SelectorKey, string>>;
+};
+
 export type ReferenceSection = {
   id: string;
   title: string;
