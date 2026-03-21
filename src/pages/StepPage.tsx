@@ -1,8 +1,8 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
+  getBlockedSelectionMessage,
   findGuideEntry,
   findMatchingWorkflows,
-  getFirstWorkflowForEntry,
 } from '../data/content';
 import { GuideWorkflow, SelectorKey } from '../types';
 
@@ -16,7 +16,6 @@ const selectorKeys: SelectorKey[] = [
 function buildWorkflow(
   workflowId: string | null,
   matches: GuideWorkflow[],
-  entryId: string,
 ): GuideWorkflow | null {
   if (workflowId) {
     const explicit = matches.find((workflow) => workflow.id === workflowId);
@@ -43,14 +42,40 @@ export function StepPage() {
   }
 
   const selection = selectorKeys.reduce((acc, key) => {
-    const value = searchParams.get(key) ?? entry.selectors.find((selector) => selector.key === key)?.options[0]?.value;
+    const value =
+      searchParams.get(key) ?? entry.selectors.find((selector) => selector.key === key)?.options[0]?.value;
     if (value) acc[key] = value;
     return acc;
   }, {} as Partial<Record<SelectorKey, string>>);
 
   const matches = findMatchingWorkflows(entry, selection);
-  const workflow =
-    buildWorkflow(searchParams.get('workflowId'), matches, entry.id) ?? getFirstWorkflowForEntry(entry);
+  const blockedMessage = getBlockedSelectionMessage(entry.id, selection);
+  const workflow = buildWorkflow(searchParams.get('workflowId'), matches);
+
+  if (!workflow) {
+    return (
+      <main className="page">
+        <section className="plain-card">
+          <Link className="back-link" to={`/guide/${entry.id}`}>
+            ← Back to filters
+          </Link>
+          <h1>{blockedMessage?.title ?? 'No step flow available'}</h1>
+          <p className="lead-copy">
+            {blockedMessage?.body ?? 'This selection does not resolve to a step-by-step guide yet.'}
+          </p>
+          {blockedMessage ? (
+            <div className="warning-box">
+              <ul>
+                {blockedMessage.actions.map((action) => (
+                  <li key={action}>{action}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      </main>
+    );
+  }
 
   const currentStepIndex = Math.max(1, Number(stepIndex ?? '1'));
   const clampedStepIndex = Math.min(currentStepIndex, workflow.steps.length);
@@ -85,13 +110,10 @@ export function StepPage() {
 
       <section className="step-card">
         <div className="step-meta">
-          <span className="step-progress">
-            Step {clampedStepIndex} of {workflow.steps.length}
-          </span>
-          <span className="step-source">
-            {step.sourceDoc} • {step.sourceSection}
-          </span>
+          <span className="step-progress">Step {clampedStepIndex} of {workflow.steps.length}</span>
+          <span className="step-source">{step.sourceDoc}</span>
         </div>
+        <p className="step-source-detail">{step.sourceSection}</p>
         <h2>{step.title}</h2>
         <p className="step-body">{step.body}</p>
 

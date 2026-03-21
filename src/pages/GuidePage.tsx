@@ -2,8 +2,7 @@ import { Link, useNavigate, useSearchParams, useParams } from 'react-router-dom'
 import {
   findGuideEntry,
   findMatchingWorkflows,
-  getFirstWorkflowForEntry,
-  getSelectionKey,
+  getBlockedSelectionMessage,
   referenceDocs,
 } from '../data/content';
 import { SelectorKey } from '../types';
@@ -48,11 +47,12 @@ export function GuidePage() {
   }, {} as Partial<Record<SelectorKey, string>>);
 
   const matches = findMatchingWorkflows(entry, defaults);
-  const selectedWorkflow = matches[0] ?? getFirstWorkflowForEntry(entry);
+  const selectedWorkflow = matches[0] ?? null;
+  const blockedMessage = getBlockedSelectionMessage(entry.id, defaults);
   const relatedDocs = referenceDocs.filter((doc) => entry.relatedReferenceIds.includes(doc.id));
-  const selectionSummary = getSelectionKey(defaults);
 
   const handleStart = () => {
+    if (!selectedWorkflow) return;
     const params = new URLSearchParams();
     Object.entries(defaults).forEach(([key, value]) => {
       if (value) params.set(key, value);
@@ -111,25 +111,35 @@ export function GuidePage() {
         <div className="match-panel">
           <div>
             <p className="eyebrow">Current Match</p>
-            <h3>{selectedWorkflow.title}</h3>
-            <p>{selectedWorkflow.summary}</p>
+            <h3>{selectedWorkflow ? selectedWorkflow.title : blockedMessage?.title ?? 'No action flow available'}</h3>
+            <p>{selectedWorkflow ? selectedWorkflow.summary : blockedMessage?.body ?? 'Adjust the selectors to find a valid step flow.'}</p>
           </div>
-          <button className="primary-button" onClick={handleStart} type="button">
+          <button className="primary-button" disabled={!selectedWorkflow} onClick={handleStart} type="button">
             Start Step Guide
           </button>
         </div>
 
-        {matches.length === 0 ? (
+        {blockedMessage ? (
           <div className="warning-box">
-            <strong>No exact workflow matched.</strong>
-            <p>
-              The guide is falling back to the closest path for this entry. Adjust your selections
-              if you expected a species-specific workflow.
-            </p>
+            <strong>{blockedMessage.title}</strong>
+            <p>{blockedMessage.body}</p>
+            <ul>
+              {blockedMessage.actions.map((action) => (
+                <li key={action}>{action}</li>
+              ))}
+            </ul>
           </div>
         ) : null}
 
-        <p className="selection-key">Selection key: {selectionSummary}</p>
+        {!blockedMessage && matches.length === 0 ? (
+          <div className="warning-box">
+            <strong>No exact workflow matched.</strong>
+            <p>
+              This combination does not have an action flow yet. Adjust your selections to get a
+              valid path.
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <section className="plain-card">
