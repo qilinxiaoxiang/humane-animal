@@ -23,6 +23,7 @@ export type GuideStep = {
   id: string;
   title: string;
   body: string;
+  checklist?: string[];
   cautions: string[];
   alerts: string[];
   image?: string;
